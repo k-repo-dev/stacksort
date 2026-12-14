@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**']
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+    paths-ignore: ['**.md', 'docs/**']
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: GCC - configure
+        env: { CC: gcc }
+        run: cmake -S . -B build-gcc -DCMAKE_BUILD_TYPE=Debug
+      - name: GCC - build
+        if: ${{ !cancelled() }}
+        run: cmake --build build-gcc
+      - name: GCC - test
+        if: ${{ !cancelled() }}
+        run: ctest --test-dir build-gcc --output-on-failure
+
+      - name: Clang - configure
+        if: ${{ !cancelled() }}
+        env: { CC: clang }
+        run: cmake -S . -B build-clang -DCMAKE_BUILD_TYPE=Debug
+      - name: Clang - build
+        if: ${{ !cancelled() }}
+        run: cmake --build build-clang
+      - name: Clang - test
+        if: ${{ !cancelled() }}
+        run: ctest --test-dir build-clang --output-on-failure
+
+      - name: Clang + sanitizer - configure
+        if: ${{ !cancelled() }}
+        env: { CC: clang }
+        run: cmake -S . -B build-asan -DCMAKE_BUILD_TYPE=Debug -DPS_SANITIZE=ON
+      - name: Clang + sanitizer - build
+        if: ${{ !cancelled() }}
+        run: cmake --build build-asan
+      - name: Clang + sanitizer - test
+        if: ${{ !cancelled() }}
+        run: ctest --test-dir build-asan --output-on-failure
+
+  macos:
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'macos')
+    runs-on: macos-latest
+    env:
+      CC: clang
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
+      - name: Build
+        run: cmake --build build
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install clang-format and clang-tidy
+        run: sudo apt-get update && sudo apt-get install -y clang-format-18 clang-tidy-18
+      - name: Check formatting
+        run: clang-format-18 --dry-run --Werror $(git ls-files '*.c' '*.h')
+      - name: clang-tidy - configure
+        if: ${{ !cancelled() }}
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
+      - name: Run clang-tidy
+        if: ${{ !cancelled() }}
+        run: clang-tidy-18 -p build $(git ls-files 'src/*.c')
