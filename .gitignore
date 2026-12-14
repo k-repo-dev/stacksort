@@ -1,0 +1,12 @@
+build*/
+.cache/
+
+.env
+.env.*
+!.env.example
+
+.vscode/
+.idea/
+.DS_Store/
+
+.claude/settings.local.json
