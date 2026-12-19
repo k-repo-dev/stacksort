@@ -30,6 +30,7 @@ endfunction()
 
 add_library(ps_core STATIC
     src/core/ps_op.c
+    src/core/ps_ops.c
     src/core/ps_parse.c
     src/core/ps_stack.c
 )

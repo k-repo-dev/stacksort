@@ -1,7 +1,12 @@
+#define _POSIX_C_SOURCE 200809L
+
+#include "ps_ops.h"
 #include "ps_parse.h"
 #include "ps_stack.h"
 #include "ps_test.h"
 #include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
 
 static size_t malloc_calls;
 static size_t fail_at;
@@ -35,6 +40,35 @@ static void test_parse_case(int count, char **args)
             ps_state_destroy(s);
             break;
         }
+    }
+    fail_nth(0);
+}
+
+static void test_read_ops_case(const char *input, size_t expected)
+{
+    for (size_t nth = 1;; nth++) {
+        int fds[2];
+        ps_ops ops;
+        int ok;
+
+        if (pipe(fds) != 0) {
+            ps_test_failures++;
+            return;
+        }
+        if (write(fds[1], input, strlen(input)) != (ssize_t)strlen(input))
+            ps_test_failures++;
+        close(fds[1]);
+        fail_nth(nth);
+        ok = ps_read_ops(fds[0], &ops);
+        close(fds[0]);
+        if (!ok) {
+            CHECK_INT(ops.items == NULL, 1);
+            continue;
+        }
+        CHECK_INT(ops.size, expected);
+        CHECK_INT(nth > malloc_calls, 1);
+        ps_ops_free(&ops);
+        break;
     }
     fail_nth(0);
 }
@@ -80,6 +114,18 @@ int main(void)
             CHECK_INT(ps_stack_at(&s->a, 0), 2);
         }
         ps_state_destroy(s);
+    }
+
+    // ps_read_ops
+    test_read_ops_case("", 0);
+    test_read_ops_case("sa\npb\nrra\n", 3);
+    {
+        char input[20 * 3 + 1];
+
+        for (size_t i = 0; i < 20; i++)
+            memcpy(input + i * 3, "ra\n", 3);
+        input[20 * 3] = '\0';
+        test_read_ops_case(input, 20);
     }
 
     return TEST_RESULT();

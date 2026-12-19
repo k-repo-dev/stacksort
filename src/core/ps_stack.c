@@ -87,3 +87,14 @@ void ps_state_destroy(ps_state *s)
     ps_stack_destroy(&s->b);
     free(s);
 }
+
+int ps_state_is_sorted(const ps_state *s)
+{
+    if (s->b.size != 0)
+        return 0;
+    for (size_t i = 1; i < s->a.size; i++) {
+        if (ps_stack_at(&s->a, i - 1) > ps_stack_at(&s->a, i))
+            return 0;
+    }
+    return 1;
+}
