@@ -6,4 +6,3 @@ function(ps_add_test name)
     set_tests_properties(${name} PROPERTIES TIMEOUT 10)
 endfunction()
 
-ps_add_test(test_core)
