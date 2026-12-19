@@ -2,6 +2,7 @@
 
 #include "ps_ops.h"
 #include "ps_parse.h"
+#include "ps_sort_large.h"
 #include "ps_sort_small.h"
 #include "ps_stack.h"
 #include "ps_test.h"
@@ -158,6 +159,30 @@ int main(void)
 
                 fail_nth(nth);
                 ok = ps_sort_small(s, &ops);
+                ps_ops_free(&ops);
+                if (ok) {
+                    CHECK_INT(nth > malloc_calls, 1);
+                    break;
+                }
+            }
+            fail_nth(0);
+        }
+        ps_state_destroy(s);
+    }
+
+    // ps_sort_large
+    {
+        ps_state *s = ps_state_create(8);
+
+        if (s != NULL) {
+            for (int i = 0; i < 8; i++)
+                ps_stack_push_bottom(&s->a, (i * 5) % 8);
+            for (size_t nth = 1;; nth++) {
+                ps_ops ops = {NULL, 0, 0};
+                int ok;
+
+                fail_nth(nth);
+                ok = ps_sort_large(s, &ops);
                 ps_ops_free(&ops);
                 if (ok) {
                     CHECK_INT(nth > malloc_calls, 1);
