@@ -30,6 +30,7 @@ endfunction()
 
 add_library(ps_core STATIC
     src/core/ps_op.c
+    src/core/ps_parse.c
     src/core/ps_stack.c
 )
 target_include_directories(ps_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/core)
