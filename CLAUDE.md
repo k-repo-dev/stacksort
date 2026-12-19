@@ -42,7 +42,12 @@ Follow the `issue-workflow` skill. Project-specific additions: none yet.
   after freeing everything. Normal output never mixes with it. `ps_core` functions
   report errors by return value (NULL or 0) and never print.
 - Allowed external functions: `read`, `write`, `malloc`, `free`, `exit`, plus
-  libkit. The visualizer may also use the terminal functions listed in its issue.
+  libkit.
+- Exception, the visualizer only (`src/visualizer/`): its source files define
+  `_POSIX_C_SOURCE 200809L` and may also use `open`, `close`, `isatty`,
+  `tcgetattr`, `tcsetattr`, `ioctl`, `poll`, `sigaction` and `nanosleep`. Its
+  `SIGINT` handler sets a file-scope `volatile sig_atomic_t` flag, the one allowed
+  global variable.
 - No comments except tool directives (`NOLINT`, shebangs) and the `// <name>` test
   section markers. Explain non-obvious choices in the PR.
 
