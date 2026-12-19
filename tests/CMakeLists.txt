@@ -25,8 +25,16 @@ target_link_libraries(ps_core_alloc_fail PUBLIC kit_alloc_fail)
 target_compile_definitions(ps_core_alloc_fail PRIVATE malloc=ps_test_malloc)
 ps_set_options(ps_core_alloc_fail)
 
+get_target_property(PS_SORT_SOURCES ps_sort SOURCES)
+list(TRANSFORM PS_SORT_SOURCES PREPEND ${PROJECT_SOURCE_DIR}/)
+add_library(ps_sort_alloc_fail STATIC ${PS_SORT_SOURCES})
+target_include_directories(ps_sort_alloc_fail PUBLIC ${PROJECT_SOURCE_DIR}/src/push_swap)
+target_link_libraries(ps_sort_alloc_fail PUBLIC ps_core_alloc_fail)
+target_compile_definitions(ps_sort_alloc_fail PRIVATE malloc=ps_test_malloc)
+ps_set_options(ps_sort_alloc_fail)
+
 add_executable(test_alloc_fail test_alloc_fail.c)
-target_link_libraries(test_alloc_fail PRIVATE ps_core_alloc_fail)
+target_link_libraries(test_alloc_fail PRIVATE ps_sort_alloc_fail)
 ps_set_options(test_alloc_fail)
 add_test(NAME test_alloc_fail COMMAND test_alloc_fail)
 set_tests_properties(test_alloc_fail PROPERTIES TIMEOUT 10)
@@ -60,3 +68,24 @@ target_link_libraries(test_visualizer PRIVATE ps_visual)
 ps_set_options(test_visualizer)
 add_test(NAME test_visualizer COMMAND test_visualizer)
 set_tests_properties(test_visualizer PROPERTIES TIMEOUT 10)
+
+add_executable(test_sort_small test_sort_small.c)
+target_link_libraries(test_sort_small PRIVATE ps_sort)
+ps_set_options(test_sort_small)
+add_test(NAME test_sort_small COMMAND test_sort_small)
+set_tests_properties(test_sort_small PROPERTIES TIMEOUT 10)
+
+add_test(NAME push_swap_into_checker COMMAND sh -c "\"$1\" 2 1 3 | \"$2\" 2 1 3"
+    sh $<TARGET_FILE:push_swap> $<TARGET_FILE:checker>)
+set_tests_properties(push_swap_into_checker PROPERTIES
+    PASS_REGULAR_EXPRESSION "^OK\n$" TIMEOUT 10)
+add_test(NAME push_swap_sorted COMMAND sh ${PS_RUN} $<TARGET_FILE:push_swap>
+    "" "" "" 0 1 2 3)
+add_test(NAME push_swap_no_arguments COMMAND sh ${PS_RUN}
+    $<TARGET_FILE:push_swap> "" "" "" 0)
+add_test(NAME push_swap_error COMMAND sh ${PS_RUN} $<TARGET_FILE:push_swap>
+    "" "" "Error\\n" 1 3 2 one 0)
+add_test(NAME push_swap_swap COMMAND sh ${PS_RUN} $<TARGET_FILE:push_swap>
+    "" "sa\\n" "" 0 2 1 3)
+set_tests_properties(push_swap_sorted push_swap_no_arguments push_swap_error
+    push_swap_swap PROPERTIES TIMEOUT 10)
