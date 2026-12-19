@@ -102,3 +102,12 @@ add_test(NAME push_swap_large_into_checker COMMAND sh -c
     12 -7 300 45 0 -2147483648 2147483647 8 99 -40 17 5)
 set_tests_properties(push_swap_large_into_checker PROPERTIES
     PASS_REGULAR_EXPRESSION "^OK\n$" TIMEOUT 10)
+
+ps_add_test(test_optimize)
+
+add_executable(bench bench.c)
+target_link_libraries(bench PRIVATE ps_sort)
+ps_set_options(bench)
+add_test(NAME bench_100 COMMAND bench 100 100 699)
+add_test(NAME bench_500 COMMAND bench 500 100 5500)
+set_tests_properties(bench_100 bench_500 PROPERTIES TIMEOUT 10)

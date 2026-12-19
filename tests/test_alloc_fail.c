@@ -1,6 +1,7 @@
 #define _POSIX_C_SOURCE 200809L
 
 #include "ps_ops.h"
+#include "ps_optimize.h"
 #include "ps_parse.h"
 #include "ps_sort_large.h"
 #include "ps_sort_small.h"
@@ -191,6 +192,31 @@ int main(void)
             }
             fail_nth(0);
         }
+        ps_state_destroy(s);
+    }
+
+    // ps_optimize
+    {
+        ps_state *s = ps_state_create(4);
+        ps_ops ops = {NULL, 0, 0};
+
+        if (s != NULL) {
+            ps_stack_push_bottom(&s->a, 0);
+            ps_stack_push_bottom(&s->a, 1);
+            ps_stack_push_bottom(&s->b, 2);
+            CHECK_INT(ps_ops_push(&ops, PS_OP_RA), 1);
+            CHECK_INT(ps_ops_push(&ops, PS_OP_RRA), 1);
+            CHECK_INT(ps_ops_push(&ops, PS_OP_SB), 1);
+            for (size_t nth = 1; nth <= 3; nth++) {
+                fail_nth(nth);
+                CHECK_INT(ps_optimize(s, &ops), 0);
+                CHECK_INT(ops.size, 3);
+            }
+            fail_nth(0);
+            CHECK_INT(ps_optimize(s, &ops), 1);
+            CHECK_INT(ops.size, 0);
+        }
+        ps_ops_free(&ops);
         ps_state_destroy(s);
     }
 
