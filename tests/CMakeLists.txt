@@ -30,3 +30,27 @@ target_link_libraries(test_alloc_fail PRIVATE ps_core_alloc_fail)
 ps_set_options(test_alloc_fail)
 add_test(NAME test_alloc_fail COMMAND test_alloc_fail)
 set_tests_properties(test_alloc_fail PROPERTIES TIMEOUT 10)
+
+ps_add_test(test_instructions)
+
+set(PS_RUN ${CMAKE_CURRENT_SOURCE_DIR}/run_program.sh)
+add_test(NAME checker_ok COMMAND sh ${PS_RUN} $<TARGET_FILE:checker>
+    "rra\\npb\\nsa\\nrra\\npa\\n" "OK\\n" "" 0 3 2 1 0)
+add_test(NAME checker_ko COMMAND sh ${PS_RUN} $<TARGET_FILE:checker>
+    "sa\\nrra\\npb\\n" "KO\\n" "" 0 3 2 1 0)
+add_test(NAME checker_bad_number COMMAND sh ${PS_RUN} $<TARGET_FILE:checker>
+    "" "" "Error\\n" 1 3 2 one 0)
+add_test(NAME checker_empty_argument COMMAND sh ${PS_RUN} $<TARGET_FILE:checker>
+    "" "" "Error\\n" 1 "" 1)
+add_test(NAME checker_bad_instruction COMMAND sh ${PS_RUN} $<TARGET_FILE:checker>
+    "sa\\nra \\n" "" "Error\\n" 1 2 1)
+add_test(NAME checker_no_final_newline COMMAND sh ${PS_RUN} $<TARGET_FILE:checker>
+    "sa" "" "Error\\n" 1 2 1)
+add_test(NAME checker_sorted_no_instructions COMMAND sh ${PS_RUN}
+    $<TARGET_FILE:checker> "" "OK\\n" "" 0 1 2 3)
+add_test(NAME checker_no_arguments COMMAND sh ${PS_RUN} $<TARGET_FILE:checker>
+    "sa\\n" "" "" 0)
+set_tests_properties(checker_ok checker_ko checker_bad_number
+    checker_empty_argument checker_bad_instruction checker_no_final_newline
+    checker_sorted_no_instructions checker_no_arguments
+    PROPERTIES TIMEOUT 10)
