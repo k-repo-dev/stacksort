@@ -54,3 +54,9 @@ set_tests_properties(checker_ok checker_ko checker_bad_number
     checker_empty_argument checker_bad_instruction checker_no_final_newline
     checker_sorted_no_instructions checker_no_arguments
     PROPERTIES TIMEOUT 10)
+
+add_executable(test_visualizer test_visualizer.c)
+target_link_libraries(test_visualizer PRIVATE ps_visual)
+ps_set_options(test_visualizer)
+add_test(NAME test_visualizer COMMAND test_visualizer)
+set_tests_properties(test_visualizer PROPERTIES TIMEOUT 10)

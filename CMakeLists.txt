@@ -44,6 +44,15 @@ foreach(program push_swap checker visualizer)
     ps_set_options(${program})
 endforeach()
 
+add_library(ps_visual STATIC
+    src/visualizer/ps_player.c
+    src/visualizer/ps_render.c
+)
+target_include_directories(ps_visual PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/visualizer)
+target_link_libraries(ps_visual PUBLIC ps_core)
+ps_set_options(ps_visual)
+target_link_libraries(visualizer PRIVATE ps_visual)
+
 if (PROJECT_IS_TOP_LEVEL)
     enable_testing()
     add_subdirectory(tests)
