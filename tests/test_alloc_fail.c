@@ -6,6 +6,7 @@
 #include "ps_sort_large.h"
 #include "ps_sort_small.h"
 #include "ps_stack.h"
+#include "ps_strategies.h"
 #include "ps_test.h"
 #include <stdlib.h>
 #include <string.h>
@@ -217,6 +218,33 @@ int main(void)
             CHECK_INT(ops.size, 0);
         }
         ps_ops_free(&ops);
+        ps_state_destroy(s);
+    }
+
+    // ps_strategy_radix, ps_strategy_chunks
+    {
+        ps_state *s = ps_state_create(9);
+        ps_strategy_fn runs[] = {ps_strategy_radix, ps_strategy_chunks};
+
+        if (s != NULL) {
+            for (int i = 0; i < 9; i++)
+                ps_stack_push_bottom(&s->a, (i * 4) % 9);
+            for (size_t r = 0; r < 2; r++) {
+                for (size_t nth = 1;; nth++) {
+                    ps_ops ops = {NULL, 0, 0};
+                    int ok;
+
+                    fail_nth(nth);
+                    ok = runs[r](s, &ops);
+                    ps_ops_free(&ops);
+                    if (ok) {
+                        CHECK_INT(nth > malloc_calls, 1);
+                        break;
+                    }
+                }
+            }
+            fail_nth(0);
+        }
         ps_state_destroy(s);
     }
 
