@@ -49,6 +49,7 @@ add_library(ps_sort STATIC
     src/push_swap/ps_sort.c
     src/push_swap/ps_sort_large.c
     src/push_swap/ps_sort_small.c
+    src/push_swap/ps_strategies.c
 )
 target_include_directories(ps_sort PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/push_swap)
 target_link_libraries(ps_sort PUBLIC ps_core)
