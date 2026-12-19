@@ -8,12 +8,20 @@ endfunction()
 
 
 ps_add_test(test_stack)
+ps_add_test(test_parse)
+
+get_target_property(KIT_SOURCES kit SOURCES)
+add_library(kit_alloc_fail STATIC ${KIT_SOURCES})
+target_include_directories(kit_alloc_fail PUBLIC ${libkit_SOURCE_DIR}/include)
+target_compile_definitions(kit_alloc_fail PRIVATE malloc=ps_test_malloc)
+set_target_properties(kit_alloc_fail PROPERTIES C_STANDARD 11 C_EXTENSIONS OFF)
+target_compile_options(kit_alloc_fail PRIVATE -fno-builtin)
 
 get_target_property(PS_CORE_SOURCES ps_core SOURCES)
 list(TRANSFORM PS_CORE_SOURCES PREPEND ${PROJECT_SOURCE_DIR}/)
 add_library(ps_core_alloc_fail STATIC ${PS_CORE_SOURCES})
 target_include_directories(ps_core_alloc_fail PUBLIC ${PROJECT_SOURCE_DIR}/src/core)
-target_link_libraries(ps_core_alloc_fail PUBLIC kit::kit)
+target_link_libraries(ps_core_alloc_fail PUBLIC kit_alloc_fail)
 target_compile_definitions(ps_core_alloc_fail PRIVATE malloc=ps_test_malloc)
 ps_set_options(ps_core_alloc_fail)
 
