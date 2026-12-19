@@ -38,6 +38,9 @@ Follow the `issue-workflow` skill. Project-specific additions: none yet.
 - Internal names start with `ps_`. No global variables.
 - One public function per file is not required, but keep files focused.
 - Check every `malloc` and free everything on every path, including error paths.
+- Errors: every program prints exactly `Error\n` to stderr and exits with status 1,
+  after freeing everything. Normal output never mixes with it. `ps_core` functions
+  report errors by return value (NULL or 0) and never print.
 - Allowed external functions: `read`, `write`, `malloc`, `free`, `exit`, plus
   libkit. The visualizer may also use the terminal functions listed in its issue.
 - No comments except tool directives (`NOLINT`, shebangs) and the `// <name>` test
