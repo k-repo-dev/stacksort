@@ -89,3 +89,16 @@ add_test(NAME push_swap_swap COMMAND sh ${PS_RUN} $<TARGET_FILE:push_swap>
     "" "sa\\n" "" 0 2 1 3)
 set_tests_properties(push_swap_sorted push_swap_no_arguments push_swap_error
     push_swap_swap PROPERTIES TIMEOUT 10)
+
+add_executable(test_sort_large test_sort_large.c)
+target_link_libraries(test_sort_large PRIVATE ps_sort)
+ps_set_options(test_sort_large)
+add_test(NAME test_sort_large COMMAND test_sort_large)
+set_tests_properties(test_sort_large PROPERTIES TIMEOUT 10)
+
+add_test(NAME push_swap_large_into_checker COMMAND sh -c
+    "p=$1; c=$2; shift 2; \"$p\" \"$@\" | \"$c\" \"$@\"" sh
+    $<TARGET_FILE:push_swap> $<TARGET_FILE:checker>
+    12 -7 300 45 0 -2147483648 2147483647 8 99 -40 17 5)
+set_tests_properties(push_swap_large_into_checker PROPERTIES
+    PASS_REGULAR_EXPRESSION "^OK\n$" TIMEOUT 10)
