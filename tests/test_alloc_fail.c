@@ -2,6 +2,7 @@
 
 #include "ps_ops.h"
 #include "ps_parse.h"
+#include "ps_sort_small.h"
 #include "ps_stack.h"
 #include "ps_test.h"
 #include <stdlib.h>
@@ -126,6 +127,46 @@ int main(void)
             memcpy(input + i * 3, "ra\n", 3);
         input[20 * 3] = '\0';
         test_read_ops_case(input, 20);
+    }
+
+    // ps_ops_push
+    {
+        ps_ops ops = {NULL, 0, 0};
+
+        for (size_t i = 0; i < 16; i++)
+            CHECK_INT(ps_ops_push(&ops, PS_OP_RA), 1);
+        fail_nth(1);
+        CHECK_INT(ps_ops_push(&ops, PS_OP_RB), 0);
+        CHECK_INT(ops.size, 16);
+        CHECK_INT(ops.items[15], PS_OP_RA);
+        fail_nth(0);
+        CHECK_INT(ps_ops_push(&ops, PS_OP_RB), 1);
+        CHECK_INT(ops.size, 17);
+        ps_ops_free(&ops);
+    }
+
+    // ps_sort_small
+    {
+        ps_state *s = ps_state_create(5);
+
+        if (s != NULL) {
+            for (int i = 0; i < 5; i++)
+                ps_stack_push_bottom(&s->a, 4 - i);
+            for (size_t nth = 1;; nth++) {
+                ps_ops ops = {NULL, 0, 0};
+                int ok;
+
+                fail_nth(nth);
+                ok = ps_sort_small(s, &ops);
+                ps_ops_free(&ops);
+                if (ok) {
+                    CHECK_INT(nth > malloc_calls, 1);
+                    break;
+                }
+            }
+            fail_nth(0);
+        }
+        ps_state_destroy(s);
     }
 
     return TEST_RESULT();

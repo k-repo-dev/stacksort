@@ -44,6 +44,14 @@ foreach(program push_swap checker visualizer)
     ps_set_options(${program})
 endforeach()
 
+add_library(ps_sort STATIC
+    src/push_swap/ps_sort_small.c
+)
+target_include_directories(ps_sort PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/push_swap)
+target_link_libraries(ps_sort PUBLIC ps_core)
+ps_set_options(ps_sort)
+target_link_libraries(push_swap PRIVATE ps_sort)
+
 add_library(ps_visual STATIC
     src/visualizer/ps_player.c
     src/visualizer/ps_render.c
