@@ -26,5 +26,6 @@ int ps_stack_pop_bottom(ps_stack *s);
 
 ps_state *ps_state_create(size_t n);
 void ps_state_destroy(ps_state *s);
+int ps_state_is_sorted(const ps_state *s);
 
 #endif
