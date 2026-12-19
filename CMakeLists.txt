@@ -30,6 +30,7 @@ endfunction()
 
 add_library(ps_core STATIC
     src/core/ps_op.c
+    src/core/ps_optimize.c
     src/core/ps_ops.c
     src/core/ps_parse.c
     src/core/ps_stack.c
@@ -45,6 +46,7 @@ foreach(program push_swap checker visualizer)
 endforeach()
 
 add_library(ps_sort STATIC
+    src/push_swap/ps_sort.c
     src/push_swap/ps_sort_large.c
     src/push_swap/ps_sort_small.c
 )

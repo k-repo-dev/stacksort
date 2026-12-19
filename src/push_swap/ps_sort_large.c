@@ -67,6 +67,8 @@ static size_t choose_keep(sorter *t)
         const int *v = t->seq + rot;
         size_t len = lis_from(t, v);
 
+        if (len < best)
+            rot += best - len;
         if (len <= best)
             continue;
         best = len;
@@ -170,13 +172,21 @@ static int insert_back(sorter *t)
         const ps_stack *b = &t->s->b;
         size_t min = snapshot_a(t);
         move best = {0, 0, 0, 0, (size_t)-1};
+        size_t best_j = 0;
 
-        for (size_t j = 0; j < b->size && best.cost > 0; j++) {
-            size_t ia = target_in_a(t, a->size, min, ps_stack_at(b, j));
-            move m = cheapest_combination(ia, a->size, j, b->size);
+        for (size_t d = 0; d <= best.cost && 2 * d < b->size; d++) {
+            size_t ends[2] = {d, b->size - 1 - d};
 
-            if (m.cost < best.cost)
-                best = m;
+            for (size_t k = 0; k < 2; k++) {
+                size_t j = ends[k];
+                size_t ia = target_in_a(t, a->size, min, ps_stack_at(b, j));
+                move m = cheapest_combination(ia, a->size, j, b->size);
+
+                if (m.cost < best.cost || (m.cost == best.cost && j < best_j)) {
+                    best = m;
+                    best_j = j;
+                }
+            }
         }
         if (!do_move(t, &best))
             return 0;
