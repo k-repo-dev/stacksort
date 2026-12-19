@@ -105,6 +105,12 @@ set_tests_properties(push_swap_large_into_checker PROPERTIES
 
 ps_add_test(test_optimize)
 
+add_executable(test_strategies test_strategies.c)
+target_link_libraries(test_strategies PRIVATE ps_sort)
+ps_set_options(test_strategies)
+add_test(NAME test_strategies COMMAND test_strategies)
+set_tests_properties(test_strategies PROPERTIES TIMEOUT 10)
+
 add_executable(bench bench.c)
 target_link_libraries(bench PRIVATE ps_sort)
 ps_set_options(bench)
